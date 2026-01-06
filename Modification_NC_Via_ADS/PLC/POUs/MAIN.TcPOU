@@ -1,0 +1,16 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="MAIN" Id="{6a5b85d0-7bcb-448e-a2b3-75b901dab109}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	wAlive:Word;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[wAlive:=wAlive+1;
+
+pChangePID();
+]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>

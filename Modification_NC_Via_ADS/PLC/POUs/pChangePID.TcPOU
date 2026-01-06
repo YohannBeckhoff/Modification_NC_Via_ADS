@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1">
+  <POU Name="pChangePID" Id="{8acc2ddc-e0f4-405a-b4f7-c850451a3688}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM pChangePID
+VAR
+	step:int;
+	bStart: BOOL;
+	//Write
+	WriteADS:ADSWRITE;
+	lrValueParam:Lreal:=3.4;
+	
+	bWriteBusy: BOOL;
+	bWriteErr: BOOL;
+	udWriteErrId: UDINT;
+	
+	//Read
+	ReadADS:ADSREAD;
+	lrValueParamRead:LREAL;
+	bReadBusy: BOOL;
+	bReadErr: BOOL;
+	udReadErrId: UDINT;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE step OF
+	0:
+		IF bStart THEN
+			bStart:=FALSE;
+			WriteADS(WRITE:=FALSE);
+			ReadADS(READ:=FALSE);
+			step:=step+1;
+		END_IF
+	1://Write
+		WriteADS(
+			NETID:= '', 
+			PORT:= 501, 
+			IDXGRP:= 16#6001, 
+			IDXOFFS:= 16#102, 
+			LEN:= SIZEOF(lrValueParam), 
+			SRCADDR:= ADR(lrValueParam), 
+			WRITE:= TRUE, 
+			TMOUT:= DEFAULT_ADS_TIMEOUT, 
+			BUSY=> bWriteBusy, 
+			ERR=> bWriteErr, 
+			ERRID=> udWriteErrId);
+			
+			IF NOT WriteADS.BUSY THEN
+				IF  NOT WriteADS.ERR THEN
+					step:=step+1;
+					ELSE
+					step:=-1;	
+				END_IF
+			END_IF
+	
+	2://Read pour contrôle
+		ReadADS(
+			NETID:= '', 
+			PORT:= 501, 
+			IDXGRP:= 16#6001, 
+			IDXOFFS:= 16#102, 
+			LEN:= SIZEOF(lrValueParamRead), 
+			DESTADDR:= ADR(lrValueParamRead), 
+			READ:= TRUE, 
+			TMOUT:= DEFAULT_ADS_TIMEOUT, 
+			BUSY=> bReadBusy, 
+			ERR=> bReadErr, 
+			ERRID=> udReadErrId);
+			
+			IF NOT ReadADS.BUSY THEN
+				IF  NOT ReadADS.ERR THEN
+					step:=0;
+					ELSE
+					step:=-3;	
+				END_IF
+			END_IF
+	
+	
+END_CASE]]></ST>
+    </Implementation>
+  </POU>
+</TcPlcObject>
